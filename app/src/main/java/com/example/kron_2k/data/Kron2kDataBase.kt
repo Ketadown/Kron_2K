@@ -6,7 +6,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [User::class, Event::class],
+    entities = [Professional::class, Appointment::class],
     version = 1,
     exportSchema = false
 )
@@ -19,7 +19,7 @@ abstract class Kron2kDataBase : RoomDatabase() {
         @Volatile
         private var INSTANCE: Kron2kDataBase? = null
 
-        fun getDatabase(context: Context): Any {
+        fun getDatabase(context: Context): Kron2kDataBase {
             return INSTANCE?: synchronized(this){
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
