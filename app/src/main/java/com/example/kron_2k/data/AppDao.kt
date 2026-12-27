@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
@@ -13,12 +14,10 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface AppDao {
 
-    /**
-     * Class Professional (Data Methods)
-     */
+    // Class Professional (Data Methods)
 
     /**
-     * Insert the profesional in parameters into the DB.
+     * Insert the professional in parameters into the DB.
      *
      * @param professional (object) that the user want to add.
      * @return Professional Id generate during insertion --> will be used to test AppDao methods.
@@ -44,6 +43,7 @@ interface AppDao {
     suspend fun deleteProfessional(professional: Professional)
 
     /**
+     * Select all professionals ordered by last name.
      *
      * @return A list of all the professionals.
      */
@@ -56,40 +56,38 @@ interface AppDao {
     fun getAllProfessionals() : Flow<List<Professional>>
 
     /**
-     * Select one user depending on the id assigned in the method parameters.
+     * Select one professional depending on the id assigned in the method parameters.
      *
-     * @param professional (id) that the user want to select.
-     * @return a flow professional that have the same id as assigned.
+     * @param id of the professional that the user wants to select.
+     * @return a flow professional that has the same id as assigned.
      *
      */
     @Query(
         """
-            SELECT * FROM professionals WHERE id = :Id
+            SELECT * FROM professionals WHERE id = :id
+            ORDER BY lastName ASC
         """
     )
-    fun getProfessionalById(Id : Int) : Flow<Professional?>
+    fun getProfessionalById(id : Int) : Flow<Professional?>
 
     /**
      * Select professionals depending on the user input. The method will research professionals having postalCode & city that match more or less with the user input.
      *
-     * @param query is the user input that will be send to the method so the research can be executed.
+     * @param query is the user input that will be sent to the method so the research can be executed.
      * @return a flow list
      *
      */
-
     @Query(
         """
             SELECT * FROM professionals
             WHERE city LIKE '%' || :query || '%'
             OR postalCode LIKE '%' || :query || '%'
-            ORDER BY lastName
+            ORDER BY lastName ASC
         """
     )
-    fun getProfessionalByResearch(query : String) : Flow<List<Professional>>
+    fun getProfessionalByCityOrPostalCode(query : String) : Flow<List<Professional>>
 
-    /**
-     * Class Appointment (Data Methods)
-     */
+    // Class Appointment (Data Methods)
 
     /**
      * Insert the appointment in parameters into the DB.
@@ -118,29 +116,36 @@ interface AppDao {
     suspend fun deleteAppointment(appointment: Appointment)
 
     /**
-     * Select appoinments depending on the selected date by the user. The method will research appointments having the same date as the selected_date by the user.
+     * Select appointments depending on the selected date by the user. The method will research appointments having the same date as the selectedDate by the user.
      *
-     * @param selected_date is the user input that will be send to the method so the research can be executed.
+     * @param selectedDate is the user input that will be sent to the method so the research can be executed.
      * @return a flow list.
      *
      */
     @Query(
         """
             SELECT * FROM appointments
-            WHERE date = :selected_date
+            WHERE date = :selectedDate
+            ORDER BY time ASC
         """
     )
-    fun getAppointmentByDate(selected_date : String) : Flow<List<Appointment>>
+    fun getAppointmentByDate(selectedDate : String) : Flow<List<Appointment>>
 
+    // Class AppointmentWithProfessional (Data Methods)
 
-
-
-
-
-
-
-
-
-
-
+    /**
+     * Return every appointment paired with its professional that matches with selectedDate.
+     *
+     * @param selectedDate is the user input that will be sent to the method so the research can be executed.
+     * @return a flow list.
+     */
+    @Transaction
+    @Query(
+        """
+            SELECT * FROM appointments
+            WHERE date = :selectedDate
+            ORDER BY time ASC
+        """
+    )
+    fun getAppointmentWithProfessionalByDate(selectedDate: String): Flow<List<AppointmentWithProfessional>>
 }
